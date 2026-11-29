@@ -3,13 +3,13 @@
 --- @class blink.lib.lsp.util
 local util = {}
 
---- Loaded buffer for a document, or nil. Never creates a buffer (unlike `vim.uri_to_bufnr`).
+--- Loaded buffer for a document, or nil. Never creates a buffer (unlike `vim.uri.to_buf`).
 --- @param doc lsp.TextDocumentIdentifier | string
 --- @return integer?
 function util.bufnr(doc)
   local uri = type(doc) == 'table' and doc.uri or doc
   for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_loaded(bufnr) and vim.uri_from_bufnr(bufnr) == uri then return bufnr end
+    if vim.api.nvim_buf_is_loaded(bufnr) and vim.uri.from_buf(bufnr) == uri then return bufnr end
   end
 end
 
@@ -42,7 +42,7 @@ function util.text_edit(range, new_text) return { range = range, newText = new_t
 --- @param bufnr integer
 --- @param range lsp.Range
 --- @return lsp.Location
-function util.location(bufnr, range) return { uri = vim.uri_from_bufnr(bufnr), range = range } end
+function util.location(bufnr, range) return { uri = vim.uri.from_buf(bufnr), range = range } end
 
 --- `lsp.MarkupContent`; `kind` defaults to `markdown`.
 --- @param text string | string[]
