@@ -32,7 +32,7 @@ All APIs are unstable until v1!
 
 Modules that are planned but not yet implemented:
 
-- [ ] `blink.lib.lsp`: In-process LSP client wrapper
+- [x] `blink.lib.lsp`: In-process LSP server framework
 - [ ] `blink.lib.git`: Git APIs using [`gix`](https://github.com/Byron/gitoxide)
 - [ ] `blink.lib.regex`: Regex using [`regex`](https://docs.rs/regex/latest/regex/)
 - [ ] `blink.lib.persist`: KV store with namespaces
@@ -98,6 +98,16 @@ config({ other_setting = { 3, 'foo' }})
 print(config.enabled) -- true (would be `false` if `mode` was `c`)
 print(config.some_setting) -- 'bar' (from vim.b.my_plugin)
 print(config.other_setting) -- { 3, 'foo' } (from config(...))
+
+-- schema only: defaults and validation without the per-buffer/mode scopes, e.g. for LSP server settings
+local schema = require('blink.lib.config').schema({
+  max_sync = { 100, 'number' },
+  max_async = { 1000, 'number' },
+  __validate = function(s) return s.max_async > s.max_sync, 'max_async must be greater than max_sync' end,
+})
+schema.default -- { max_sync = 100, max_async = 1000 }
+schema.validate({ max_sync = 5000, max_async = 1000 }) -- error: max_async must be greater than max_sync
+schema.validate({ max_sync = 50 }, { partial = true }) -- ok, missing fields and `__validate` skipped
 print(config.nested.setting) -- function (from config(..., { bufnr = 0 }))
 ```
 
@@ -173,7 +183,7 @@ end
 
 #### `blink.lib.native` low level APIs
 
-Must more control allows for building with just about any build system.
+Much more control allows for building with just about any build system.
 
 ```lua
 local native = require('blink.lib.native')
