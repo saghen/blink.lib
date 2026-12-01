@@ -271,7 +271,7 @@ function M.types.map(key_type, value_type)
   return M.types.validator(
     'map(' .. M.utils.describe_type(key_type) .. ', ' .. M.utils.describe_type(value_type) .. ')',
     function(val)
-      if type(val) ~= 'table' then return false, 'expected table, got ' .. M.utils.describe_value(val) end
+      if type(val) ~= 'table' then return false, ' expected table, got ' .. M.utils.describe_value(val) end
 
       for k, v in pairs(val) do
         local ok, err = M.utils.validate_value(k, key_type)
